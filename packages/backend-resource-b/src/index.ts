@@ -49,14 +49,7 @@ app.onError((err, c) => {
 app.get("/api/private", (c) => {
   const p = c.get("jwtPayload") as Record<string, unknown> | undefined;
   return c.json({
-    service: SERVICE_NAME,
-    ok: true,
-    sub: p?.sub,
-    aud: p?.aud,
-    iss: p?.iss,
-    azp: p?.azp ?? p?.client_id,
-    scope: p?.scope,
-    raw: p,
+    status: "success",
   });
 });
 

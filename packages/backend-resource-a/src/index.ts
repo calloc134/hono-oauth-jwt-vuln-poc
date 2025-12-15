@@ -47,16 +47,8 @@ app.onError((err, c) => {
 // NOTE: PoCのため、意図的に `aud` / `iss` を検証しません。
 
 app.get("/api/private", (c) => {
-  const p = c.get("jwtPayload") as Record<string, unknown> | undefined;
   return c.json({
-    service: SERVICE_NAME,
-    ok: true,
-    sub: p?.sub,
-    aud: p?.aud,
-    iss: p?.iss,
-    azp: p?.azp ?? p?.client_id,
-    scope: p?.scope,
-    raw: p,
+    status: "success",
   });
 });
 
