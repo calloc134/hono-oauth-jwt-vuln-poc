@@ -13,7 +13,11 @@ const must = (k: string) => {
 
 const SERVICE_NAME = process.env.SERVICE_NAME ?? "api-b";
 const PORT = Number(process.env.PORT ?? "8788");
+
 const AUTH0_DOMAIN = must("AUTH0_DOMAIN"); // 例: xxxx.us.auth0.com
+const AUTH0_AUDIENCE = must("AUTH0_AUDIENCE"); // 例: https://your-api-identifier/
+const AUTH0_ISSUER = process.env.AUTH0_ISSUER ?? `https://${AUTH0_DOMAIN}/`; // Auth0 は末尾 "/" が付くことが多い
+
 const CORS_ORIGINS = must("CORS_ORIGINS")
   .split(",")
   .map((s) => s.trim())
@@ -32,28 +36,54 @@ app.use(
   })
 );
 
-app.use(
-  "/api/*",
-  jwk({
-    jwks_uri: `https://${AUTH0_DOMAIN}/.well-known/jwks.json`,
-  })
-);
-
 app.onError((err, c) => {
-  console.error(err); // stdoutに寄せたいなら console.log(err)
+  console.error(err);
   return c.json({ message: "Internal Server Error" }, 500);
 });
 
-// NOTE: PoCのため、意図的に `aud` / `iss` を検証しません。
-
-app.get("/api/private", (c) => {
-  const p = c.get("jwtPayload") as Record<string, unknown> | undefined;
-  return c.json({
-    status: "success",
-  });
-});
-
+// public は JWT 不要
 app.get("/api/public", (c) => c.json({ service: SERVICE_NAME, ok: true }));
+
+/**
+ * (1) 脆弱パス: 署名は jwk() が検証するが、iss/aud は検証しない
+ *  - PoC / 学習用に限定してください（本番に置かない）
+ */
+app.get(
+  "/api/private/vuln",
+  jwk({
+    jwks_uri: `https://${AUTH0_DOMAIN}/.well-known/jwks.json`,
+  }),
+  (c) => {
+    const payload = c.get("jwtPayload");
+    return c.json({
+      status: "success",
+      mode: "vuln",
+      sub: payload?.sub ?? null,
+    });
+  }
+);
+
+/**
+ * (2) 適切パス: iss/aud も検証する
+ */
+app.get(
+  "/api/private/secure",
+  jwk({
+    jwks_uri: `https://${AUTH0_DOMAIN}/.well-known/jwks.json`,
+    verification: {
+      aud: AUTH0_AUDIENCE,
+      iss: AUTH0_ISSUER,
+    },
+  }),
+  (c) => {
+    const payload = c.get("jwtPayload");
+    return c.json({
+      status: "success",
+      mode: "secure",
+      sub: payload?.sub ?? null,
+    });
+  }
+);
 
 serve({ fetch: app.fetch, port: PORT });
 console.log(`[${SERVICE_NAME}] listening on port ${PORT}`);
