@@ -28,6 +28,16 @@ function decodeJwt(
 
 type AudienceKey = "API_A" | "API_B";
 
+type PrivateMode = "vuln" | "secure";
+
+const PRIVATE_PATH: Record<PrivateMode, string> = {
+  vuln: "/api/private/vuln",
+  secure: "/api/private/secure",
+};
+
+const joinUrl = (base: string, path: string) =>
+  `${base.replace(/\/+$/, "")}${path}`;
+
 export default function App() {
   const {
     isLoading,
@@ -94,27 +104,34 @@ export default function App() {
     }
   };
 
-  const callApi = async (base: string) => {
+  const callApi = async (base: string, mode: PrivateMode) => {
     const token = effectiveToken;
     if (!token) {
       setMessage("token が空です（取得 or 貼り付けしてください）");
       return;
     }
+
+    const url = joinUrl(base, PRIVATE_PATH[mode]);
+
     setBusyCall(true);
     setStatus(null);
     setResult(null);
     setMessage(null);
     try {
-      const res = await fetch(`${base}/api/private`, {
+      const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setStatus(res.status);
       const text = await res.text();
+      let body: unknown = text;
       try {
-        setResult(JSON.parse(text));
+        body = JSON.parse(text);
       } catch {
         setResult(text);
       }
+
+      // どのAPI/どのパスを叩いたか分かるように結果に混ぜる
+      setResult({ url, mode, body });
     } catch (e: unknown) {
       setMessage(e instanceof Error ? e.message : String(e));
     } finally {
@@ -295,26 +312,37 @@ export default function App() {
         </section>
 
         <section className="rounded border border-slate-800 bg-slate-900 p-4 space-y-3">
-          <div className="flex flex-wrap gap-2 items-center justify-between">
-            <div className="text-sm text-slate-300">
-              Call APIs with effective token
-            </div>
-            <div className="flex gap-2">
-              <button
-                className="px-3 py-2 rounded bg-sky-600 hover:bg-sky-500 disabled:opacity-50"
-                onClick={() => callApi(API_A_BASE)}
-                disabled={busyCall}
-              >
-                Call API A
-              </button>
-              <button
-                className="px-3 py-2 rounded bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50"
-                onClick={() => callApi(API_B_BASE)}
-                disabled={busyCall}
-              >
-                Call API B
-              </button>
-            </div>
+          <div className="flex gap-2 flex-wrap">
+            <button
+              className="px-3 py-2 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-50"
+              onClick={() => callApi(API_A_BASE, "vuln")}
+              disabled={busyCall}
+            >
+              Call API A (vuln)
+            </button>
+
+            <button
+              className="px-3 py-2 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-50"
+              onClick={() => callApi(API_B_BASE, "vuln")}
+              disabled={busyCall}
+            >
+              Call API B (vuln)
+            </button>
+
+            <button
+              className="px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50"
+              onClick={() => callApi(API_A_BASE, "secure")}
+              disabled={busyCall}
+            >
+              Call API A (secure)
+            </button>
+            <button
+              className="px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50"
+              onClick={() => callApi(API_B_BASE, "secure")}
+              disabled={busyCall}
+            >
+              Call API B (secure)
+            </button>
           </div>
 
           <div className="text-xs text-slate-400">
