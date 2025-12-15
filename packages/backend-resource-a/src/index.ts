@@ -39,6 +39,11 @@ app.use(
   })
 );
 
+app.onError((err, c) => {
+  console.error(err); // stdoutに寄せたいなら console.log(err)
+  return c.json({ message: "Internal Server Error" }, 500);
+});
+
 // NOTE: PoCのため、意図的に `aud` / `iss` を検証しません。
 
 app.get("/api/private", (c) => {
