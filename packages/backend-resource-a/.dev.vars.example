@@ -1,6 +1,6 @@
 SERVICE_NAME=backend-resource-a
 PORT=8787
-AUTH0_DOMAIN=your-tenant.us.auth0.com
+AUTH0_DOMAIN=hono-oauth-jwt-vuln-poc.jp.auth0.com
 AUTH0_AUDIENCE=https://backend-resource-a.calloc134personal.workers.dev/
-AUTH0_ISSUER=https://your-tenant.us.auth0.com/
+AUTH0_ISSUER=https://hono-oauth-jwt-vuln-poc.jp.auth0.com/
 CORS_ORIGINS=https://frontend-client-a.calloc134personal.workers.dev,https://frontend-client-b.calloc134personal.workers.dev
