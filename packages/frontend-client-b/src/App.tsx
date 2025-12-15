@@ -26,8 +26,6 @@ function decodeJwt(
   }
 }
 
-type AudienceKey = "API_A" | "API_B";
-
 type PrivateMode = "vuln" | "secure";
 
 const PRIVATE_PATH: Record<PrivateMode, string> = {
@@ -51,14 +49,12 @@ export default function App() {
   } = useAuth0();
 
   const APP_NAME = import.meta.env.VITE_APP_NAME ?? "SPA B";
-  const AUD_API_A = import.meta.env.VITE_AUTH0_AUD_API_A;
-  const AUD_API_B = import.meta.env.VITE_AUTH0_AUD_API_B;
   const API_A_BASE = import.meta.env.VITE_API_A_BASE;
   const API_B_BASE = import.meta.env.VITE_API_B_BASE;
-  const DEFAULT_AUD: AudienceKey =
-    (import.meta.env.VITE_DEFAULT_AUD as AudienceKey) ?? "API_B";
 
-  const [audKey, setAudKey] = useState<AudienceKey>(DEFAULT_AUD);
+  // aud は VITE_DEFAULT_AUD のみを使用（選択機能なし）
+  const audience = import.meta.env.VITE_DEFAULT_AUD as string | undefined;
+
   const [fetchedToken, setFetchedToken] = useState("");
   const [overrideToken, setOverrideToken] = useState("");
   const [useOverride, setUseOverride] = useState(false);
@@ -70,7 +66,6 @@ export default function App() {
   const [result, setResult] = useState<unknown>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const audience = audKey === "API_A" ? AUD_API_A : AUD_API_B;
   const effectiveToken = (useOverride ? overrideToken : fetchedToken).trim();
   const decoded = useMemo(() => decodeJwt(effectiveToken), [effectiveToken]);
 
@@ -85,10 +80,17 @@ export default function App() {
       setMessage("先にログインしてください");
       return;
     }
+    if (!audience) {
+      setMessage(
+        "VITE_DEFAULT_AUD が未設定です（audience文字列を設定してください）"
+      );
+      return;
+    }
+
     setBusyToken(true);
     setMessage(null);
     try {
-      // audience指定で、そのAPI向けのAT(JWT)を取得する
+      // audience は VITE_DEFAULT_AUD 固定で AT(JWT) を取得
       const t = await getAccessTokenSilently({
         authorizationParams: { audience },
       });
@@ -151,11 +153,17 @@ export default function App() {
             {!isAuthenticated ? (
               <button
                 className="px-3 py-2 rounded bg-indigo-600 hover:bg-indigo-500"
-                onClick={() =>
+                onClick={() => {
+                  if (!audience) {
+                    setMessage(
+                      "VITE_DEFAULT_AUD が未設定です（audience文字列を設定してください）"
+                    );
+                    return;
+                  }
                   loginWithRedirect({
                     authorizationParams: { audience },
-                  })
-                }
+                  });
+                }}
               >
                 Log in
               </button>
@@ -197,29 +205,18 @@ export default function App() {
           <div className="rounded border border-slate-800 bg-slate-900 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="text-sm text-slate-300">Access Token</div>
-              <div className="flex items-center gap-2">
-                <select
-                  className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-sm"
-                  value={audKey}
-                  onChange={(e) => setAudKey(e.target.value as AudienceKey)}
-                >
-                  <option value="API_A">audience = API A</option>
-                  <option value="API_B">audience = API B</option>
-                </select>
-
-                <button
-                  className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50"
-                  onClick={fetchToken}
-                  disabled={busyToken || !isAuthenticated}
-                >
-                  {busyToken ? "Fetching..." : "Get token"}
-                </button>
-              </div>
+              <button
+                className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50"
+                onClick={fetchToken}
+                disabled={busyToken || !isAuthenticated}
+              >
+                {busyToken ? "Fetching..." : "Get token"}
+              </button>
             </div>
 
             <div className="text-xs text-slate-400 break-all">
-              selected audience:{" "}
-              <span className="text-slate-200">{audience}</span>
+              audience (VITE_DEFAULT_AUD):{" "}
+              <span className="text-slate-200">{audience ?? "(not set)"}</span>
             </div>
 
             <div className="space-y-2">
