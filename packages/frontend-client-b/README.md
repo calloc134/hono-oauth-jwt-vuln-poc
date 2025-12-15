@@ -1,73 +1,46 @@
-# React + TypeScript + Vite
+# Frontend Client B (SPA B)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+JWT Access Token のクロス利用脆弱性を示す PoC 用の SPA クライアントです。
 
-Currently, two official plugins are available:
+## セットアップ
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### 1. 環境変数の設定
 
-## React Compiler
+`.env.local` ファイルを編集して、Auth0 の設定を行ってください：
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```env
+VITE_APP_NAME=SPA B
+VITE_DEFAULT_AUD=API_B
 
-## Expanding the ESLint configuration
+VITE_AUTH0_DOMAIN=YOUR_TENANT.us.auth0.com
+VITE_AUTH0_CLIENT_ID=CLIENT_ID_FOR_SPA_B
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+VITE_AUTH0_AUD_API_A=https://poc.local/api-a
+VITE_AUTH0_AUD_API_B=https://poc.local/api-b
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+VITE_API_A_BASE=http://api-a.local.test:8787
+VITE_API_B_BASE=http://api-b.local.test:8788
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 2. /etc/hosts の設定
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+127.0.0.1  spa-b.local.test
+```
+
+### 3. 起動
+
+```bash
+pnpm install
+pnpm run dev
+```
+
+ブラウザで `http://spa-b.local.test:5174` を開いてください。
+
+## 機能
+
+- Auth0 ログイン/ログアウト
+- 選択した audience でアクセストークンを取得
+- JWT のデコード表示
+- API A / API B の呼び出し
+- トークンのオーバーライド（他の audience のトークンを貼り付けて検証可能）
