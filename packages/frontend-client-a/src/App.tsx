@@ -141,18 +141,20 @@ export default function App() {
     }
   };
 
-  if (isLoading) return <div className="p-6 text-slate-200">Loading...</div>;
-  if (error) return <div className="p-6 text-red-300">{error.message}</div>;
+  if (isLoading)
+    return <div className="p-8 text-gray-700 text-lg">Loading...</div>;
+  if (error)
+    return <div className="p-8 text-red-600 text-lg">{error.message}</div>;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <div className="mx-auto max-w-5xl p-6 space-y-6">
-        <header className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">{APP_NAME}</h1>
-          <div className="flex gap-2">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 text-gray-900">
+      <div className="mx-auto max-w-6xl p-8 space-y-8">
+        <header className="flex items-center justify-between bg-white rounded-xl shadow-lg p-6">
+          <h1 className="text-3xl font-bold text-indigo-600">{APP_NAME}</h1>
+          <div className="flex gap-3">
             {!isAuthenticated ? (
               <button
-                className="px-3 py-2 rounded bg-indigo-600 hover:bg-indigo-500"
+                className="px-5 py-3 text-base rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-md font-medium"
                 onClick={() => {
                   if (!audience) {
                     setMessage(
@@ -169,7 +171,7 @@ export default function App() {
               </button>
             ) : (
               <button
-                className="px-3 py-2 rounded bg-slate-800 hover:bg-slate-700"
+                className="px-5 py-3 text-base rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors shadow-md font-medium"
                 onClick={() =>
                   logout({ logoutParams: { returnTo: window.location.origin } })
                 }
@@ -181,15 +183,15 @@ export default function App() {
         </header>
 
         {message && (
-          <div className="rounded border border-slate-800 bg-slate-900 px-3 py-2 text-sm">
+          <div className="rounded-xl border-2 border-indigo-200 bg-indigo-50 px-5 py-4 text-base text-indigo-800 shadow-sm">
             {message}
           </div>
         )}
 
-        <section className="rounded border border-slate-800 bg-slate-900 p-4 space-y-2">
-          <div className="text-sm text-slate-300">User</div>
+        <section className="rounded-xl border border-gray-200 bg-white shadow-lg p-6 space-y-3">
+          <div className="text-lg font-semibold text-gray-700">User</div>
           {isAuthenticated && user ? (
-            <pre className="text-xs overflow-auto bg-slate-950/60 p-3 rounded">
+            <pre className="text-sm overflow-auto bg-gray-50 p-4 rounded-lg border border-gray-200">
               {JSON.stringify(
                 { sub: user.sub, name: user.name, email: user.email },
                 null,
@@ -197,16 +199,18 @@ export default function App() {
               )}
             </pre>
           ) : (
-            <div className="text-slate-400 text-sm">Not authenticated</div>
+            <div className="text-gray-500 text-base">Not authenticated</div>
           )}
         </section>
 
-        <section className="grid gap-4 md:grid-cols-2">
-          <div className="rounded border border-slate-800 bg-slate-900 p-4 space-y-3">
+        <section className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-xl border border-gray-200 bg-white shadow-lg p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-slate-300">Access Token</div>
+              <div className="text-lg font-semibold text-gray-700">
+                Access Token
+              </div>
               <button
-                className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50"
+                className="px-4 py-2.5 text-base rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors shadow-md font-medium"
                 onClick={fetchToken}
                 disabled={busyToken || !isAuthenticated}
               >
@@ -214,18 +218,20 @@ export default function App() {
               </button>
             </div>
 
-            <div className="text-xs text-slate-400 break-all">
+            <div className="text-sm text-gray-600 break-all">
               audience (VITE_DEFAULT_AUD):{" "}
-              <span className="text-slate-200">{audience ?? "(not set)"}</span>
+              <span className="text-gray-900 font-medium">
+                {audience ?? "(not set)"}
+              </span>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="text-xs text-slate-400">
+                <div className="text-sm text-gray-600 font-medium">
                   Fetched token (read-only)
                 </div>
                 <button
-                  className="text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-50"
+                  className="text-sm px-3 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 disabled:opacity-50 transition-colors font-medium"
                   onClick={() => copy(fetchedToken)}
                   disabled={!fetchedToken}
                 >
@@ -233,16 +239,17 @@ export default function App() {
                 </button>
               </div>
               <textarea
-                className="w-full h-28 bg-slate-950 border border-slate-700 rounded p-2 text-xs font-mono"
+                className="w-full h-32 bg-gray-50 border-2 border-gray-200 rounded-lg p-3 text-sm font-mono focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
                 readOnly
                 value={fetchedToken}
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="flex items-center gap-2 text-xs text-slate-300">
+            <div className="space-y-3">
+              <label className="flex items-center gap-2 text-sm text-gray-700 font-medium">
                 <input
                   type="checkbox"
+                  className="w-4 h-4 rounded accent-indigo-600"
                   checked={useOverride}
                   onChange={(e) => setUseOverride(e.target.checked)}
                 />
@@ -250,19 +257,19 @@ export default function App() {
               </label>
 
               <div className="flex items-center justify-between">
-                <div className="text-xs text-slate-400">
+                <div className="text-sm text-gray-600 font-medium">
                   Override token (editable)
                 </div>
                 <div className="flex gap-2">
                   <button
-                    className="text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-50"
+                    className="text-sm px-3 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 disabled:opacity-50 transition-colors font-medium"
                     onClick={() => copy(overrideToken)}
                     disabled={!overrideToken.trim()}
                   >
                     Copy
                   </button>
                   <button
-                    className="text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700"
+                    className="text-sm px-3 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 transition-colors font-medium"
                     onClick={() => setOverrideToken("")}
                   >
                     Clear
@@ -271,7 +278,7 @@ export default function App() {
               </div>
 
               <textarea
-                className="w-full h-28 bg-slate-950 border border-slate-700 rounded p-2 text-xs font-mono"
+                className="w-full h-32 bg-gray-50 border-2 border-gray-200 rounded-lg p-3 text-sm font-mono focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
                 value={overrideToken}
                 onChange={(e) => setOverrideToken(e.target.value)}
                 placeholder="ここに別audienceのATを貼り付けて差し替え"
@@ -279,27 +286,31 @@ export default function App() {
             </div>
           </div>
 
-          <div className="rounded border border-slate-800 bg-slate-900 p-4 space-y-3">
-            <div className="text-sm text-slate-300">
+          <div className="rounded-xl border border-gray-200 bg-white shadow-lg p-6 space-y-4">
+            <div className="text-lg font-semibold text-gray-700">
               Decoded JWT (header/payload)
             </div>
             {!effectiveToken ? (
-              <div className="text-sm text-slate-400">token がありません</div>
+              <div className="text-base text-gray-500">token がありません</div>
             ) : !decoded ? (
-              <div className="text-sm text-amber-300">
+              <div className="text-base text-amber-600 font-medium">
                 JWT形式として decode できません
               </div>
             ) : (
-              <div className="grid gap-3">
+              <div className="grid gap-4">
                 <div>
-                  <div className="text-xs text-slate-400 mb-1">header</div>
-                  <pre className="text-xs overflow-auto bg-slate-950/60 p-3 rounded">
+                  <div className="text-sm text-gray-600 mb-2 font-medium">
+                    header
+                  </div>
+                  <pre className="text-sm overflow-auto bg-gray-50 p-4 rounded-lg border border-gray-200">
                     {JSON.stringify(decoded.header, null, 2)}
                   </pre>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 mb-1">payload</div>
-                  <pre className="text-xs overflow-auto bg-slate-950/60 p-3 rounded">
+                  <div className="text-sm text-gray-600 mb-2 font-medium">
+                    payload
+                  </div>
+                  <pre className="text-sm overflow-auto bg-gray-50 p-4 rounded-lg border border-gray-200">
                     {JSON.stringify(decoded.payload, null, 2)}
                   </pre>
                 </div>
@@ -308,10 +319,10 @@ export default function App() {
           </div>
         </section>
 
-        <section className="rounded border border-slate-800 bg-slate-900 p-4 space-y-3">
-          <div className="flex gap-2 flex-wrap">
+        <section className="rounded-xl border border-gray-200 bg-white shadow-lg p-6 space-y-4">
+          <div className="flex gap-3 flex-wrap">
             <button
-              className="px-3 py-2 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-50"
+              className="px-5 py-3 text-base rounded-lg bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50 transition-colors shadow-md font-medium"
               onClick={() => callApi(API_A_BASE, "vuln")}
               disabled={busyCall}
             >
@@ -319,7 +330,7 @@ export default function App() {
             </button>
 
             <button
-              className="px-3 py-2 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-50"
+              className="px-5 py-3 text-base rounded-lg bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50 transition-colors shadow-md font-medium"
               onClick={() => callApi(API_B_BASE, "vuln")}
               disabled={busyCall}
             >
@@ -327,14 +338,14 @@ export default function App() {
             </button>
 
             <button
-              className="px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50"
+              className="px-5 py-3 text-base rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors shadow-md font-medium"
               onClick={() => callApi(API_A_BASE, "secure")}
               disabled={busyCall}
             >
               Call API A (secure)
             </button>
             <button
-              className="px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50"
+              className="px-5 py-3 text-base rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors shadow-md font-medium"
               onClick={() => callApi(API_B_BASE, "secure")}
               disabled={busyCall}
             >
@@ -342,15 +353,19 @@ export default function App() {
             </button>
           </div>
 
-          <div className="text-xs text-slate-400">
-            effective token source: {useOverride ? "override" : "fetched"}
+          <div className="text-sm text-gray-600">
+            effective token source:{" "}
+            <span className="font-medium text-gray-900">
+              {useOverride ? "override" : "fetched"}
+            </span>
           </div>
 
-          <div className="text-xs text-slate-400">
-            status: <span className="text-slate-200">{status ?? "-"}</span>
+          <div className="text-sm text-gray-600">
+            status:{" "}
+            <span className="font-semibold text-gray-900">{status ?? "-"}</span>
           </div>
 
-          <pre className="text-xs overflow-auto bg-slate-950/60 p-3 rounded">
+          <pre className="text-sm overflow-auto bg-gray-50 p-4 rounded-lg border border-gray-200">
             {result ? JSON.stringify(result, null, 2) : "no result"}
           </pre>
         </section>
