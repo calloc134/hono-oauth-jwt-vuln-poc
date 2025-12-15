@@ -2,8 +2,8 @@
   "name": "backend-resource-a",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --config wrangler.toml",
-    "deploy": "wrangler deploy --config wrangler.toml",
+    "dev": "wrangler dev --config wrangler.jsonc",
+    "deploy": "wrangler deploy --config wrangler.jsonc",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

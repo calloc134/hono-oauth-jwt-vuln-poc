@@ -8,8 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "cf:preview": "pnpm run build && wrangler pages dev dist --config wrangler.toml",
-    "cf:deploy": "pnpm run build && wrangler pages deploy dist --config wrangler.toml"
+    "cf:preview": "wrangler dev --config wrangler.jsonc",
+    "cf:deploy": "wrangler deploy --config wrangler.jsonc"
   },
   "dependencies": {
     "@auth0/auth0-react": "^2.3.0",
