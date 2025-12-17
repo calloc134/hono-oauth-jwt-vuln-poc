@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  "name": "frontend-client-b",
+  "compatibility_date": "2025-01-15",
+
+  "assets": {
+    "directory": "./dist"
+  },
+
+  "build": {
+    "command": "pnpm run build"
+  }
+}

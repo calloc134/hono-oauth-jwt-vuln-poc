@@ -1,40 +1,50 @@
-import "dotenv/config";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { jwk } from "hono/jwk";
-import { serve } from "@hono/node-server";
 import type { JwtVariables } from "hono/jwt";
 
-const must = (k: string) => {
-  const v = process.env[k];
-  if (!v) throw new Error(`Missing env: ${k}`);
-  return v;
+type Bindings = {
+  SERVICE_NAME?: string;
+  AUTH0_DOMAIN?: string;
+  AUTH0_AUDIENCE?: string;
+  AUTH0_ISSUER?: string;
+  CORS_ORIGINS?: string;
 };
-
-const SERVICE_NAME = process.env.SERVICE_NAME ?? "api-a";
-const PORT = Number(process.env.PORT ?? "8787");
-
-const AUTH0_DOMAIN = must("AUTH0_DOMAIN"); // 例: xxxx.us.auth0.com
-const AUTH0_AUDIENCE = must("AUTH0_AUDIENCE"); // 例: https://your-api-identifier/
-const AUTH0_ISSUER = process.env.AUTH0_ISSUER ?? `https://${AUTH0_DOMAIN}/`; // Auth0 は末尾 "/" が付くことが多い
-
-const CORS_ORIGINS = must("CORS_ORIGINS")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
 
 type Variables = JwtVariables;
 
-const app = new Hono<{ Variables: Variables }>();
+const must = (env: Bindings, k: keyof Bindings): string => {
+  const v = env[k];
+  if (!v) throw new Error(`Missing env: ${String(k)}`);
+  return v;
+};
 
-app.use(
-  "/api/*",
-  cors({
-    origin: CORS_ORIGINS,
+const normalizeDomain = (domain: string) =>
+  domain.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+
+const ensureTrailingSlash = (url: string) =>
+  url.endsWith("/") ? url : `${url}/`;
+
+const parseCsv = (raw: string) =>
+  raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
+
+// CORS: env を使うのでリクエスト毎に cors() を作る
+app.use("/api/*", async (c, next) => {
+  const origins = parseCsv(must(c.env, "CORS_ORIGINS"));
+
+  const corsMiddleware = cors({
+    origin: origins,
     allowMethods: ["GET", "OPTIONS"],
     allowHeaders: ["Authorization", "Content-Type"],
-  })
-);
+  });
+
+  return corsMiddleware(c, next);
+});
 
 app.onError((err, c) => {
   console.error(err);
@@ -42,7 +52,10 @@ app.onError((err, c) => {
 });
 
 // public は JWT 不要
-app.get("/api/public", (c) => c.json({ service: SERVICE_NAME, ok: true }));
+app.get("/api/public", (c) => {
+  const service = c.env.SERVICE_NAME ?? "api-a";
+  return c.json({ service, ok: true });
+});
 
 /**
  * (1) 脆弱パス: 署名は jwk() が検証するが、iss/aud は検証しない
@@ -50,9 +63,15 @@ app.get("/api/public", (c) => c.json({ service: SERVICE_NAME, ok: true }));
  */
 app.get(
   "/api/private/vuln",
-  jwk({
-    jwks_uri: `https://${AUTH0_DOMAIN}/.well-known/jwks.json`,
-  }),
+  async (c, next) => {
+    const auth0Domain = normalizeDomain(must(c.env, "AUTH0_DOMAIN"));
+
+    const jwkMiddleware = jwk({
+      jwks_uri: `https://${auth0Domain}/.well-known/jwks.json`,
+    });
+
+    return jwkMiddleware(c, next);
+  },
   (c) => {
     const payload = c.get("jwtPayload");
     return c.json({
@@ -68,13 +87,23 @@ app.get(
  */
 app.get(
   "/api/private/secure",
-  jwk({
-    jwks_uri: `https://${AUTH0_DOMAIN}/.well-known/jwks.json`,
-    verification: {
-      aud: AUTH0_AUDIENCE,
-      iss: AUTH0_ISSUER,
-    },
-  }),
+  async (c, next) => {
+    const auth0Domain = normalizeDomain(must(c.env, "AUTH0_DOMAIN"));
+    const aud = must(c.env, "AUTH0_AUDIENCE");
+    const iss = ensureTrailingSlash(
+      c.env.AUTH0_ISSUER ?? `https://${auth0Domain}/`
+    );
+
+    const jwkMiddleware = jwk({
+      jwks_uri: `https://${auth0Domain}/.well-known/jwks.json`,
+      verification: {
+        aud,
+        iss,
+      },
+    });
+
+    return jwkMiddleware(c, next);
+  },
   (c) => {
     const payload = c.get("jwtPayload");
     return c.json({
@@ -85,5 +114,4 @@ app.get(
   }
 );
 
-serve({ fetch: app.fetch, port: PORT });
-console.log(`[${SERVICE_NAME}] listening on port ${PORT}`);
+export default app;

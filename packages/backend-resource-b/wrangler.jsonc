@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  "name": "backend-resource-b",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-15",
+
+  "vars": {
+    "SERVICE_NAME": "backend-resource-b",
+    "AUTH0_AUDIENCE": "https://backend-resource-b.calloc134personal.workers.dev/",
+    "CORS_ORIGINS": "https://frontend-client-a.calloc134personal.workers.dev,https://frontend-client-b.calloc134personal.workers.dev",
+    "AUTH0_DOMAIN": "hono-oauth-jwt-vuln-poc.jp.auth0.com",
+    "AUTH0_ISSUER": "https://hono-oauth-jwt-vuln-poc.jp.auth0.com/"
+  }
+}
