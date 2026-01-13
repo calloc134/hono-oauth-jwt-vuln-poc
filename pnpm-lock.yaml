@@ -12,13 +12,13 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^1.19.6
-        version: 1.19.7(hono@4.11.1)
+        version: 1.19.7(hono@4.11.4)
       dotenv:
         specifier: ^16.5.0
         version: 16.6.1
       hono:
-        specifier: ^4.11.1
-        version: 4.11.1
+        specifier: ^4.11.4
+        version: 4.11.4
     devDependencies:
       '@types/node':
         specifier: ^20.11.17
@@ -37,13 +37,13 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^1.19.6
-        version: 1.19.7(hono@4.11.1)
+        version: 1.19.7(hono@4.11.4)
       dotenv:
         specifier: ^16.5.0
         version: 16.6.1
       hono:
-        specifier: ^4.11.1
-        version: 4.11.1
+        specifier: ^4.11.4
+        version: 4.11.4
     devDependencies:
       '@types/node':
         specifier: ^20.11.17
@@ -1454,6 +1454,7 @@ packages:
 
   eslint-plugin-react-refresh@0.4.25:
     resolution: {integrity: sha512-dRUD2LOdEqI4zXHqbQ442blQAzdSuShAaiSq5Vtyy6LT08YUf0oOjBDo4VPx0dCPgiPWh1WB4dtbLOd0kOlDPQ==}
+    deprecated: This version introduced false positive. This was reverted in 0.4.26
     peerDependencies:
       eslint: '>=8.40'
 
@@ -1581,8 +1582,8 @@ packages:
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
 
-  hono@4.11.1:
-    resolution: {integrity: sha512-KsFcH0xxHes0J4zaQgWbYwmz3UPOOskdqZmItstUG93+Wk1ePBLkLGwbP9zlmh1BFUiL8Qp+Xfu9P7feJWpGNg==}
+  hono@4.11.4:
+    resolution: {integrity: sha512-U7tt8JsyrxSRKspfhtLET79pU8K+tInj5QZXs1jSugO1Vq5dFj3kmZsRldo29mTBfcjDRVRXrEZ6LS63Cog9ZA==}
     engines: {node: '>=16.9.0'}
 
   ignore@5.3.2:
@@ -2505,9 +2506,9 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@hono/node-server@1.19.7(hono@4.11.1)':
+  '@hono/node-server@1.19.7(hono@4.11.4)':
     dependencies:
-      hono: 4.11.1
+      hono: 4.11.4
 
   '@humanfs/core@0.19.1': {}
 
@@ -3262,7 +3263,7 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
-  hono@4.11.1: {}
+  hono@4.11.4: {}
 
   ignore@5.3.2: {}
 
