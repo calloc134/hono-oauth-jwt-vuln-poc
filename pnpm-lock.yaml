@@ -11,8 +11,8 @@ importers:
   packages/backend-resource-a:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.19.6
-        version: 1.19.7(hono@4.11.1)
+        specifier: ^1.19.10
+        version: 1.19.10(hono@4.11.1)
       dotenv:
         specifier: ^16.5.0
         version: 16.6.1
@@ -36,8 +36,8 @@ importers:
   packages/backend-resource-b:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.19.6
-        version: 1.19.7(hono@4.11.1)
+        specifier: ^1.19.10
+        version: 1.19.10(hono@4.11.1)
       dotenv:
         specifier: ^16.5.0
         version: 16.6.1
@@ -830,8 +830,8 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@hono/node-server@1.19.7':
-    resolution: {integrity: sha512-vUcD0uauS7EU2caukW8z5lJKtoGMokxNbJtBiwHgpqxEXokaHCBkQUmCHhjFB1VUTWdqj25QoMkMKzgjq+uhrw==}
+  '@hono/node-server@1.19.10':
+    resolution: {integrity: sha512-hZ7nOssGqRgyV3FVVQdfi+U4q02uB23bpnYpdvNXkYTRRyWx84b7yf1ans+dnJ/7h41sGL3CeQTfO+ZGxuO+Iw==}
     engines: {node: '>=18.14.1'}
     peerDependencies:
       hono: ^4
@@ -1454,6 +1454,7 @@ packages:
 
   eslint-plugin-react-refresh@0.4.25:
     resolution: {integrity: sha512-dRUD2LOdEqI4zXHqbQ442blQAzdSuShAaiSq5Vtyy6LT08YUf0oOjBDo4VPx0dCPgiPWh1WB4dtbLOd0kOlDPQ==}
+    deprecated: This version introduced false positive. This was reverted in 0.4.26
     peerDependencies:
       eslint: '>=8.40'
 
@@ -2505,7 +2506,7 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@hono/node-server@1.19.7(hono@4.11.1)':
+  '@hono/node-server@1.19.10(hono@4.11.1)':
     dependencies:
       hono: 4.11.1
 
