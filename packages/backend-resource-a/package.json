@@ -9,7 +9,7 @@
   "dependencies": {
     "@hono/node-server": "^1.19.6",
     "dotenv": "^16.5.0",
-    "hono": "^4.11.1"
+    "hono": "^4.12.7"
   },
   "devDependencies": {
     "@types/node": "^20.11.17",
